@@ -23,8 +23,8 @@ from datetime import datetime, timezone
 # ============================ YOUR CRITERIA ============================
 CONFIG = {
     # Steps 1, 8, 9: your plan for every trade
-    "position_usd": 5.0,
-    "max_loss_usd": 3.0,
+    "position_usd": 8.0,
+    "max_loss_usd": 5.0,
     "take_profit_multiple": 2.0,      # sell half at 2x, pull your original out
 
     # Step 2: age (not a dead newborn, not already old news)
