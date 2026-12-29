@@ -4,6 +4,11 @@ on:
   schedule:
     - cron: "*/5 * * * *"
   workflow_dispatch:
+    inputs:
+      ping:
+        description: "Send a Telegram test message"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -19,8 +24,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Telegram test (manual runs only)
-        if: github.event_name == 'workflow_dispatch'
+      - name: Telegram test
+        if: ${{ inputs.ping == true }}
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
@@ -32,9 +37,23 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python3 meme_scanner.py --once -v
 
+      - name: Watch your positions
+        if: ${{ hashFiles('position_watch.py') != '' }}
+        continue-on-error: true
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python3 position_watch.py
+
       - name: Save scanner memory
         run: |
           git config user.name "scanner-bot"
           git config user.email "scanner-bot@users.noreply.github.com"
           git add -A
-          git diff --cached --quiet || (git commit -m "scanner state" && git push)
+          if git diff --cached --quiet; then
+            echo "no changes"
+          else
+            git commit -m "update scanner memory"
+            git pull --rebase
+            git push
+          fi
